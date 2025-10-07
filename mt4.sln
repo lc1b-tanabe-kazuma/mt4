@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36408.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mt4", "mt4.vcxproj", "{655B7FE0-1096-4071-8553-F5CCC6DE48F1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Develop|x64 = Develop|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Debug|x64.ActiveCfg = Debug|x64
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Debug|x64.Build.0 = Debug|x64
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Develop|x64.ActiveCfg = Develop|x64
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Develop|x64.Build.0 = Develop|x64
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Release|x64.ActiveCfg = Release|x64
+		{655B7FE0-1096-4071-8553-F5CCC6DE48F1}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9B818ECC-5E80-4AA2-9FAB-6BBB326BDA52}
+	EndGlobalSection
+EndGlobal
