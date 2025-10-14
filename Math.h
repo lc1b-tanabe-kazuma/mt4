@@ -18,6 +18,28 @@ struct Vector3 {
 	float z;
 };
 
+// 02_14 29枚目 単項演算子オーバーロード
+Vector3 operator+(const Vector3& v);
+Vector3 operator-(const Vector3& v);
+
+// 02_06のCameraControllerのUpdate/Reset関数で必要
+const Vector3 operator+(const Vector3& lhv, const Vector3& rhv);
+
+// 02_06 スライド29枚目で追加
+const Vector3 operator*(const Vector3& v1, const float f);
+
+// 代入演算子オーバーロード
+Vector3& operator+=(Vector3& lhs, const Vector3& rhv);
+Vector3& operator-=(Vector3& lhs, const Vector3& rhv);
+Vector3& operator*=(Vector3& v, float s);
+Vector3& operator/=(Vector3& v, float s);
+
+// 代入演算子オーバーロード
+Matrix4x4& operator*=(Matrix4x4& lhm, const Matrix4x4& rhm);
+
+// 2項演算子オーバーロード
+Matrix4x4 operator*(const Matrix4x4& m1, const Matrix4x4& m2);
+
 // 長さ
 float Length(const Vector3& v);
 
@@ -103,3 +125,5 @@ Matrix4x4 MakeLookAtMatrix(Vector3 eye, Vector3 target, Vector3 up);
 void MatrixScreenPrintf(int x, int y, const Matrix4x4& m, const char* label);
 
 Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle);
+
+Matrix4x4 DirectionToDirection(const Vector3& form, const Vector3& to);

@@ -1,5 +1,69 @@
 ﻿#include "Math.h"
 
+// 02_14 29枚目 単項演算子オーバーロード
+Vector3 operator+(const Vector3& v) { return v; }
+Vector3 operator-(const Vector3& v) { return Vector3(-v.x, -v.y, -v.z); }
+
+// 02_06の29枚目(CameraControllerのUpdate)で必要
+const Vector3 operator*(const Vector3& v1, const float f) {
+	Vector3 temp(v1);
+	return temp *= f;
+}
+
+// 02_06のCameraControllerのUpdate/Reset関数で必要
+const Vector3 operator+(const Vector3& v1, const Vector3& v2) {
+	Vector3 temp(v1);
+	return temp += v2;
+}
+
+Vector3& operator+=(Vector3& lhv, const Vector3& rhv) {
+	lhv.x += rhv.x;
+	lhv.y += rhv.y;
+	lhv.z += rhv.z;
+	return lhv;
+}
+
+Vector3& operator-=(Vector3& lhv, const Vector3& rhv) {
+	lhv.x -= rhv.x;
+	lhv.y -= rhv.y;
+	lhv.z -= rhv.z;
+	return lhv;
+}
+
+Vector3& operator*=(Vector3& v, float s) {
+	v.x *= s;
+	v.y *= s;
+	v.z *= s;
+	return v;
+}
+
+Vector3& operator/=(Vector3& v, float s) {
+	v.x /= s;
+	v.y /= s;
+	v.z /= s;
+	return v;
+}
+
+Matrix4x4& operator*=(Matrix4x4& lhm, const Matrix4x4& rhm) {
+	Matrix4x4 result{};
+
+	for (size_t i = 0; i < 4; i++) {
+		for (size_t j = 0; j < 4; j++) {
+			for (size_t k = 0; k < 4; k++) {
+				result.m[i][j] += lhm.m[i][k] * rhm.m[k][j];
+			}
+		}
+	}
+	lhm = result;
+	return lhm;
+}
+
+Matrix4x4 operator*(const Matrix4x4& m1, const Matrix4x4& m2) {
+	Matrix4x4 result = m1;
+
+	return result *= m2;
+}
+
 // 長さ
 float Length(const Vector3& v) {
 
@@ -417,4 +481,36 @@ Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle) {
 	result.m[3][3] = 1.0f;
 
 	return result;
+}
+
+Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to) {
+	Vector3 f = Normalize(from);
+	Vector3 t = Normalize(to);
+
+	float dot = Dot(f, t);
+
+	// 並行または反対方向のケースを処理
+	if (dot > 0.9999f) {
+		// ほぼ同じ方向 → 単位行列
+		return MakeIndetity4x4();
+	} else if (dot < -0.9999f) {
+		// 真反対 → 直交する任意軸で180度回転
+		Vector3 ortho = {};
+		// fromと直交する適当なベクトルを選ぶ
+		if (fabsf(f.x) < fabsf(f.y) && fabsf(f.x) < fabsf(f.z)) {
+			ortho = { 1, 0, 0 };
+		} else if (fabsf(f.y) < fabsf(f.z)) {
+			ortho = { 0, 1, 0 };
+		} else {
+			ortho = { 0, 0, 1 };
+		}
+		Vector3 axis = Normalize(Cross(f, ortho));
+		return MakeRotateAxisAngle(axis, static_cast<float>(M_PI));
+	}
+
+	// 一般の場合
+	Vector3 axis = Normalize(Cross(f, t));
+	float angle = std::acosf(dot);
+
+	return MakeRotateAxisAngle(axis, angle);
 }
