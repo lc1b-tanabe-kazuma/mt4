@@ -18,6 +18,14 @@ struct Vector3 {
 	float z;
 };
 
+// 四次元回転,
+struct Quaternion {
+	float x;
+	float y;
+	float z;
+	float w;
+};
+
 // 02_14 29枚目 単項演算子オーバーロード
 Vector3 operator+(const Vector3& v);
 Vector3 operator-(const Vector3& v);
@@ -127,3 +135,21 @@ void MatrixScreenPrintf(int x, int y, const Matrix4x4& m, const char* label);
 Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle);
 
 Matrix4x4 DirectionToDirection(const Vector3& form, const Vector3& to);
+
+// 四次元の積
+Quaternion QuaternionMultiply(const Quaternion& lhs, const Quaternion& rhs);
+
+// 単位Quaternionを返す
+Quaternion IdentityQuaternion();
+
+// 共役四元数を返す
+Quaternion Conjugate(const Quaternion& q);
+
+// 四元数のノルムを返す
+float Norm(const Quaternion& q);
+
+// 四元数の正規化を返す
+Quaternion Normalize(const Quaternion& q);
+
+// 逆四元数を返す
+Quaternion Inverse(const Quaternion& q);

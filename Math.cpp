@@ -514,3 +514,80 @@ Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to) {
 
 	return MakeRotateAxisAngle(axis, angle);
 }
+
+// 四次元の積
+Quaternion QuaternionMultiply(const Quaternion& lhs, const Quaternion& rhs) {
+	Quaternion result;
+	result.w = lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z;
+	result.x = lhs.w * rhs.x + lhs.x * rhs.w + lhs.y * rhs.z - lhs.z * rhs.y;
+	result.y = lhs.w * rhs.y - lhs.x * rhs.z + lhs.y * rhs.w + lhs.z * rhs.x;
+	result.z = lhs.w * rhs.z + lhs.x * rhs.y - lhs.y * rhs.x + lhs.z * rhs.w;
+	return result;
+}
+
+// 単位Quaternionを返す
+Quaternion IdentityQuaternion() {
+	Quaternion result;
+	result.w = 1.0f;
+	result.x = 0.0f;
+	result.y = 0.0f;
+	result.z = 0.0f;
+	return result;
+}
+
+// 共役四元数を返す
+Quaternion Conjugate(const Quaternion& q){
+	Quaternion result;
+	result.w = q.w;   // スカラー部はそのまま
+	result.x = -q.x;   // ベクトル部は符号反転
+	result.y = -q.y;
+	result.z = -q.z;
+	return result;
+}
+
+// 四元数のノルムを返す
+float Norm(const Quaternion& q){
+	return std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+}
+
+// 四元数の正規化を返す
+Quaternion Normalize(const Quaternion& q){
+	float norm = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+
+	Quaternion result;
+	if (norm == 0.0f) {
+		// ゼロ除算対策：単位クォータニオンを返す
+		result.w = 1.0f;
+		result.x = result.y = result.z = 0.0f;
+	} else {
+		float invNorm = 1.0f / norm;
+		result.w = q.w * invNorm;
+		result.x = q.x * invNorm;
+		result.y = q.y * invNorm;
+		result.z = q.z * invNorm;
+	}
+
+	return result;
+}
+
+// 逆四元数を返す
+Quaternion Inverse(const Quaternion& q){
+	// ノルムの二乗を計算
+	float normSq = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z;
+
+	Quaternion result;
+	if (normSq == 0.0f) {
+		// 逆が存在しない（ゼロ除算対策）
+		result.w = 1.0f;
+		result.x = result.y = result.z = 0.0f;
+	} else {
+		float invNormSq = 1.0f / normSq;
+		// 共役を取り、ノルム二乗で割る
+		result.w = q.w * invNormSq;
+		result.x = -q.x * invNormSq;
+		result.y = -q.y * invNormSq;
+		result.z = -q.z * invNormSq;
+	}
+
+	return result;
+}
