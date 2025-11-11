@@ -20,15 +20,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	char keys[256] = { 0 };
 	char preKeys[256] = { 0 };
 
-	Quaternion q1 = { 2.0f,3.0f,4.0f,1.0f };
-	Quaternion q2 = { 1.0f,3.0f,5.0f,2.0f };
-	Quaternion identity = IdentityQuaternion();
-	Quaternion conj = Conjugate(q1);
-	Quaternion inv = Inverse(q1);
-	Quaternion normal = Normalize(q1);
-	Quaternion mul1 = QuaternionMultiply(q1, q2);
-	Quaternion mul2 = QuaternionMultiply(q2, q1);
-	float norm = Norm(q1);
+	Quaternion rote = MakeRotateAxisAngleQuaternion({ 1.0f,0.4f,-0.2f }, 0.45f);
+
+	Vector3 pointY = { 2.1f,-0.9f,1.3f };
+
+	Vector3 rotateByQ = RotateVector(pointY, rote);
+	Vector3 rotateByM = Transform(QuaternionToMatrix(rote), pointY);
 
 	int kRowHeight = 20;
 	//int kColumnWidth = 60;
@@ -42,30 +39,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		memcpy(preKeys, keys, 256);
 		Novice::GetHitKeyStateAll(keys);
 
-		///
-		/// ↓更新処理ここから
-		///
+		/// 四次数の表示
+		QuaternionScreenPrintf(0, 0, rote, "Rotate");
 
-		///
-		/// ↑更新処理ここまで
-		///
-
-		///
-		/// ↓描画処理ここから
-		///
-
-		// 四次数の表示
-		Novice::ScreenPrintf(0, kRowHeight * 0, "%.2f  %.2f  %.2f  %.2f : identity", identity.x, identity.y, identity.z, identity.w);
-		Novice::ScreenPrintf(0, kRowHeight * 1, "%.2f  %.2f  %.2f  %.2f : conjugate", conj.x, conj.y, conj.z, conj.w);
-		Novice::ScreenPrintf(0, kRowHeight * 2, "%.2f  %.2f  %.2f  %.2f : inverse", inv.x, inv.y, inv.z, inv.w);
-		Novice::ScreenPrintf(0, kRowHeight * 3, "%.2f  %.2f  %.2f  %.2f : normalize", normal.x, normal.y, normal.z, normal.w);
-		Novice::ScreenPrintf(0, kRowHeight * 4, "%.2f  %.2f  %.2f  %.2f : q1 * q2", mul1.x, mul1.y, mul1.z, mul1.w);
-		Novice::ScreenPrintf(0, kRowHeight * 5, "%.2f  %.2f  %.2f  %.2f : q2 * q1", mul2.x, mul2.y, mul2.z, mul2.w);
-		Novice::ScreenPrintf(0, kRowHeight * 6, "%.2f : norm of q1", norm);
-
-		///
-		/// ↑描画処理ここまで
-		///
+		MatrixScreenPrintf(0, kRowHeight * 6, QuaternionToMatrix(rote), "Rotate Matrix");
+		VectorScreenPrintf(0, kRowHeight * 12, rotateByQ, "Rotate by Q");
+		VectorScreenPrintf(0, kRowHeight * 18, rotateByM, "Rotate by M");
 
 		// フレームの終了
 		Novice::EndFrame();

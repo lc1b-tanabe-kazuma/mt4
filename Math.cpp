@@ -591,3 +591,70 @@ Quaternion Inverse(const Quaternion& q){
 
 	return result;
 }
+
+Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle){
+	// 正規化
+	Vector3 n = Normalize(axis);
+	float halfAngle = angle * 0.5f;
+	float s = std::sinf(halfAngle);
+	Quaternion result;
+	result.w = std::cosf(halfAngle);
+	result.x = n.x * s;
+	result.y = n.y * s;
+	result.z = n.z * s;
+	return result;
+}
+
+Vector3 RotateVector(const Vector3& v, const Quaternion& q){
+	
+	Quaternion p;
+	p.w = 0.0f;
+	p.x = v.x;
+	p.y = v.y;
+	p.z = v.z;
+	Quaternion qConjugate = Conjugate(q);
+	Quaternion rotatedP = QuaternionMultiply(QuaternionMultiply(q, p), qConjugate);
+	Vector3 result;
+	result.x = rotatedP.x;
+	result.y = rotatedP.y;
+	result.z = rotatedP.z;
+	return result;
+}
+
+Matrix4x4 QuaternionToMatrix(const Quaternion& q){
+	
+	Matrix4x4 result = {};
+	result.m[0][0] = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
+	result.m[0][1] = 2.0f * (q.x * q.y + q.w * q.z);
+	result.m[0][2] = 2.0f * (q.x * q.z - q.w * q.y);
+	result.m[0][3] = 0.0f;
+	result.m[1][0] = 2.0f * (q.x * q.y - q.w * q.z);
+	result.m[1][1] = 1.0f - 2.0f * (q.x * q.x + q.z * q.z);
+	result.m[1][2] = 2.0f * (q.y * q.z + q.w * q.x);
+	result.m[1][3] = 0.0f;
+	result.m[2][0] = 2.0f * (q.x * q.z + q.w * q.y);
+	result.m[2][1] = 2.0f * (q.y * q.z - q.w * q.x);
+	result.m[2][2] = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
+	result.m[2][3] = 0.0f;
+	result.m[3][0] = 0.0f;
+	result.m[3][1] = 0.0f;
+	result.m[3][2] = 0.0f;
+	result.m[3][3] = 1.0f;
+	return result;
+}
+
+void QuaternionScreenPrintf(int x, int y, const Quaternion& q, const char* label){
+	Novice::ScreenPrintf(x, y, "%s", label);
+	
+	Novice::ScreenPrintf(x, y + 20, "x: %6.2f", q.x);
+	Novice::ScreenPrintf(x, y + 40, "y: %6.2f", q.y);
+	Novice::ScreenPrintf(x, y + 60, "z: %6.2f", q.z);
+	Novice::ScreenPrintf(x, y + 80, "w: %6.2f", q.w);
+}
+
+void VectorScreenPrintf(int x, int y, const Vector3& v, const char* label){
+	Novice::ScreenPrintf(x, y, "%s", label);
+	Novice::ScreenPrintf(x, y + 20, "x: %6.2f", v.x);
+	Novice::ScreenPrintf(x, y + 40, "y: %6.2f", v.y);
+	Novice::ScreenPrintf(x, y + 60, "z: %6.2f", v.z);
+}

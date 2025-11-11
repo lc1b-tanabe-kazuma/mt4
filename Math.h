@@ -153,3 +153,18 @@ Quaternion Normalize(const Quaternion& q);
 
 // 逆四元数を返す
 Quaternion Inverse(const Quaternion& q);
+
+// 任意軸回転四元数を返す
+Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle);
+
+// ベクトルを四元数で回転させる
+Vector3 RotateVector(const Vector3& v, const Quaternion& q);
+
+// Quaternionから回転行列を求める
+Matrix4x4 QuaternionToMatrix(const Quaternion& q);
+
+// 四次数を描画
+void QuaternionScreenPrintf(int x, int y, const Quaternion& q, const char* label);
+
+// vecctor3を描画
+void VectorScreenPrintf(int x, int y, const Vector3& v, const char* label);
