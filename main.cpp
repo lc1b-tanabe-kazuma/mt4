@@ -20,12 +20,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	char keys[256] = { 0 };
 	char preKeys[256] = { 0 };
 
-	Quaternion rote = MakeRotateAxisAngleQuaternion({ 1.0f,0.4f,-0.2f }, 0.45f);
+	Quaternion rote0 = MakeRotateAxisAngleQuaternion(Vector3{ 0.71f,0.71f,0.0f }, 0.3f);
+	Quaternion rote1 = MakeRotateAxisAngleQuaternion(Vector3{ 0.71f,0.0f,0.71f }, 3.141592f);
 
-	Vector3 pointY = { 2.1f,-0.9f,1.3f };
-
-	Vector3 rotateByQ = RotateVector(pointY, rote);
-	Vector3 rotateByM = Transform(QuaternionToMatrix(rote), pointY);
+	Quaternion interpo0 = Slerp(rote0, rote1, 0.0f);
+	Quaternion interpo1 = Slerp(rote0, rote1, 0.3f);
+	Quaternion interpo2 = Slerp(rote0, rote1, 0.5f);
+	Quaternion interpo3 = Slerp(rote0, rote1, 0.7f);
+	Quaternion interpo4 = Slerp(rote0, rote1, 1.0f);
 
 	int kRowHeight = 20;
 	//int kColumnWidth = 60;
@@ -40,11 +42,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		Novice::GetHitKeyStateAll(keys);
 
 		/// 四次数の表示
-		QuaternionScreenPrintf(0, 0, rote, "Rotate");
-
-		MatrixScreenPrintf(0, kRowHeight * 6, QuaternionToMatrix(rote), "Rotate Matrix");
-		VectorScreenPrintf(0, kRowHeight * 12, rotateByQ, "Rotate by Q");
-		VectorScreenPrintf(0, kRowHeight * 18, rotateByM, "Rotate by M");
+		QuaternionScreenPrintf(0, kRowHeight, interpo0, "interpo0 t=0.0f");
+		QuaternionScreenPrintf(200, kRowHeight, interpo1, "interpo1 t=0.3f");
+		QuaternionScreenPrintf(400, kRowHeight, interpo2, "interpo2 t=0.5f");
+		QuaternionScreenPrintf(600, kRowHeight, interpo3, "interpo3 t=0.7f");
+		QuaternionScreenPrintf(800, kRowHeight, interpo4, "interpo4 t=1.0f");
 
 		// フレームの終了
 		Novice::EndFrame();

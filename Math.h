@@ -168,3 +168,6 @@ void QuaternionScreenPrintf(int x, int y, const Quaternion& q, const char* label
 
 // vecctor3を描画
 void VectorScreenPrintf(int x, int y, const Vector3& v, const char* label);
+
+// 球面の線形補間
+Quaternion Slerp(const Quaternion& q1, const Quaternion& q2, float t);

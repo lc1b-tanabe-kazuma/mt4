@@ -536,7 +536,7 @@ Quaternion IdentityQuaternion() {
 }
 
 // 共役四元数を返す
-Quaternion Conjugate(const Quaternion& q){
+Quaternion Conjugate(const Quaternion& q) {
 	Quaternion result;
 	result.w = q.w;   // スカラー部はそのまま
 	result.x = -q.x;   // ベクトル部は符号反転
@@ -546,12 +546,12 @@ Quaternion Conjugate(const Quaternion& q){
 }
 
 // 四元数のノルムを返す
-float Norm(const Quaternion& q){
+float Norm(const Quaternion& q) {
 	return std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
 }
 
 // 四元数の正規化を返す
-Quaternion Normalize(const Quaternion& q){
+Quaternion Normalize(const Quaternion& q) {
 	float norm = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
 
 	Quaternion result;
@@ -571,7 +571,7 @@ Quaternion Normalize(const Quaternion& q){
 }
 
 // 逆四元数を返す
-Quaternion Inverse(const Quaternion& q){
+Quaternion Inverse(const Quaternion& q) {
 	// ノルムの二乗を計算
 	float normSq = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z;
 
@@ -592,9 +592,9 @@ Quaternion Inverse(const Quaternion& q){
 	return result;
 }
 
-Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle){
+Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle) {
 	// 正規化
-	Vector3 n = Normalize(axis);
+	Vector3 n = axis;
 	float halfAngle = angle * 0.5f;
 	float s = std::sinf(halfAngle);
 	Quaternion result;
@@ -605,8 +605,8 @@ Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle){
 	return result;
 }
 
-Vector3 RotateVector(const Vector3& v, const Quaternion& q){
-	
+Vector3 RotateVector(const Vector3& v, const Quaternion& q) {
+
 	Quaternion p;
 	p.w = 0.0f;
 	p.x = v.x;
@@ -621,8 +621,8 @@ Vector3 RotateVector(const Vector3& v, const Quaternion& q){
 	return result;
 }
 
-Matrix4x4 QuaternionToMatrix(const Quaternion& q){
-	
+Matrix4x4 QuaternionToMatrix(const Quaternion& q) {
+
 	Matrix4x4 result = {};
 	result.m[0][0] = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
 	result.m[0][1] = 2.0f * (q.x * q.y + q.w * q.z);
@@ -643,18 +643,53 @@ Matrix4x4 QuaternionToMatrix(const Quaternion& q){
 	return result;
 }
 
-void QuaternionScreenPrintf(int x, int y, const Quaternion& q, const char* label){
+void QuaternionScreenPrintf(int x, int y, const Quaternion& q, const char* label) {
 	Novice::ScreenPrintf(x, y, "%s", label);
-	
+
 	Novice::ScreenPrintf(x, y + 20, "x: %6.2f", q.x);
 	Novice::ScreenPrintf(x, y + 40, "y: %6.2f", q.y);
 	Novice::ScreenPrintf(x, y + 60, "z: %6.2f", q.z);
 	Novice::ScreenPrintf(x, y + 80, "w: %6.2f", q.w);
 }
 
-void VectorScreenPrintf(int x, int y, const Vector3& v, const char* label){
+void VectorScreenPrintf(int x, int y, const Vector3& v, const char* label) {
 	Novice::ScreenPrintf(x, y, "%s", label);
 	Novice::ScreenPrintf(x, y + 20, "x: %6.2f", v.x);
 	Novice::ScreenPrintf(x, y + 40, "y: %6.2f", v.y);
 	Novice::ScreenPrintf(x, y + 60, "z: %6.2f", v.z);
+}
+
+static inline float Dot(const Quaternion& a, const Quaternion& b) {
+	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+}
+
+// 四元数の球面線形補間（Slerp）
+Quaternion Slerp(const Quaternion& q0, const Quaternion& q1, float t) {
+	// dot（内積）
+	float dot = Dot(q0, q1);
+
+	Quaternion qa = q0;
+	Quaternion qb = q1;
+
+	// 最短経路補正
+	if (dot < 0.0f) {
+		qb.x = -qb.x;
+		qb.y = -qb.y;
+		qb.z = -qb.z;
+		qb.w = -qb.w;
+		dot = -dot;
+	}
+
+	float theta = std::acos(dot);
+	float sinTheta = std::sin(theta);
+
+	float scale0 = std::sin((1.0f - t) * theta) / sinTheta;
+	float scale1 = std::sin(t * theta) / sinTheta;
+
+	return Quaternion{
+		scale0 * qa.x + scale1 * qb.x,
+		scale0 * qa.y + scale1 * qb.y,
+		scale0 * qa.z + scale1 * qb.z,
+		scale0 * qa.w + scale1 * qb.w
+	};
 }
